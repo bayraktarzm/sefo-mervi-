@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sefa ile Merve'nin Aşkına</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pacifico&family=Nunito:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:28px 16px;text-align:center;color:#7a1048;font-family:Nunito,sans-serif;background:#ffc2dc url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22150%22%20height%3D%22150%22%20viewBox%3D%220%200%20150%20150%22%3E%3Cg%20transform%3D%22translate%2815%2015%29%22%20opacity%3D%22.75%22%3E%3Cpath%20d%3D%22M10%2030L12%204L28%2017Q35%2015%2042%2017L58%204L60%2030Q66%2052%2035%2056Q4%2052%2010%2030Z%22%20fill%3D%22%23ffb45c%22/%3E%3Cpath%20d%3D%22M30%2017l2%209M35%2016v11M40%2017l-2%209%22%20stroke%3D%22%23d9772b%22%20stroke-width%3D%222.5%22%20fill%3D%22none%22/%3E%3Cpath%20d%3D%22M19%2033q4-6%208%200M43%2033q4-6%208%200M29%2043q3%204%206%200q3%204%206%200%22%20stroke%3D%22%236b3a12%22%20stroke-width%3D%222%22%20fill%3D%22none%22%20stroke-linecap%3D%22round%22/%3E%3C/g%3E%3Cpath%20transform%3D%22translate%28108%20100%29%22%20d%3D%22M12%2022C-6%2010%204-4%2012%205C20-4%2030%2010%2012%2022Z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E")}
+h1{font-family:Pacifico,cursive;font-weight:400;font-size:clamp(26px,6.5vw,46px);margin:0 auto 18px;max-width:560px;background:#fff;border-radius:99px;padding:10px 20px;color:#d6246e;box-shadow:0 6px 0 #ff72ad}
+#kalp{position:relative;width:min(90vw,400px);border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation;animation:atis 1.4s ease-in-out infinite}
+#kalp:active{animation:none;transform:scale(.92)}
+#kalp:focus-visible{outline:3px dashed #7a1048;border-radius:24px}
+#kalp svg{display:block;width:100%;filter:drop-shadow(0 0 22px #fff)}
+.ic{position:absolute;inset:18% 0 auto;color:#fff;display:flex;flex-direction:column;pointer-events:none}
+#sayi{font-size:clamp(44px,13vw,68px);font-weight:800;line-height:1.1}
+.ic span:last-child{font-size:20px;font-weight:800}
+.kart{max-width:420px;margin:18px auto;background:#fffc;border-radius:18px;padding:16px;box-shadow:0 8px 20px #b8155a33}
+input,#kaydet{font:800 16px Nunito,sans-serif;border-radius:12px;padding:11px 16px;border:2px solid #ff72ad}
+input{width:100%;margin-bottom:8px;text-align:center}
+#kaydet{width:100%;background:#d6246e;color:#fff;cursor:pointer}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+li{background:#ffd1e5;border-radius:99px;padding:7px 14px;font-weight:800;overflow-wrap:anywhere}
+li::before{content:"♥ ";color:#d6246e}
+.not{font-size:14px;min-height:1.4em}
+.ucan{position:fixed;pointer-events:none;font-size:30px;color:#fff;animation:uc 1s ease-out forwards}
+@keyframes uc{to{transform:translateY(-130px) rotate(20deg) scale(1.7);opacity:0}}
+@keyframes atis{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#kalp{animation:none}.ucan{display:none}}
+</style>
+</head>
+<body>
+<h1>Sefa ile Merve'nin aşkına</h1>
+<button id="kalp" aria-label="Kalbe tıkla">
+ <svg viewBox="0 0 200 180"><path fill="#f0428d" stroke="#fff" stroke-width="5" d="M100 172C60 140 6 108 6 58 6 28 29 7 56 7c19 0 35 10 44 27C109 17 125 7 144 7c27 0 50 21 50 51 0 50-54 82-94 114Z"/></svg>
+ <span class="ic"><span id="sayi">0</span><span>kişi şahittir</span></span>
+</button>
+<p class="not" id="durum" role="status"></p>
+<form class="kart" id="form">
+ <input id="ad" maxlength="30" placeholder="Adını yaz" required aria-label="Adın">
+ <button id="kaydet">Şahit ol 💗</button>
+</form>
+<section class="kart"><h2>🎀 Şahitler 🎀</h2><ol id="liste"></ol></section>
+<script>
+// Firebase Realtime Database adresini tırnakların arasına yapıştır
+const DB = "";
+
+const $ = id => document.getElementById(id);
+const oku = k => { try { return localStorage.getItem(k) } catch { return null } };
+const yaz = (k, v) => { try { localStorage.setItem(k, v) } catch {} };
+const kok = DB.replace(/\/+$/, "");
+let ad = oku("ad"), kayitli = oku("sahit") === "1";
+const id = oku("kimlik") || Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+yaz("kimlik", id);
+
+async function istek(yol, secenek) {
+  const r = await fetch(kok + "/" + yol + ".json", secenek);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+function listele(isimler) {
+  $("liste").replaceChildren(...isimler.map(i => Object.assign(document.createElement("li"), { textContent: i })));
+}
+async function yenile() {
+  let isimler = kayitli && ad ? [ad] : [];
+  if (kok) try {
+    const k = await istek("kisiler");
+    isimler = Object.values(k || {}).sort((a, b) => a.t - b.t).map(x => x.ad);
+    // panelden silindiyse veya henüz yazılmadıysa tekrar tıklayabilsin
+    kayitli = !!(k && k[id]);
+  } catch { $("durum").textContent = "Bağlantı kurulamadı, tekrar denenecek."; return; }
+  listele(isimler);
+  $("sayi").textContent = isimler.length;
+  if (kayitli) $("durum").textContent = "Şahitliğin kaydedildi 💗";
+}
+let bekliyor = false;
+$("kalp").onclick = async () => {
+  if (kayitli) { $("durum").textContent = "Zaten şahit oldun 💗"; return; }
+  if (!ad) { $("durum").textContent = "Önce adını yaz 💕"; $("ad").focus(); return; }
+  if (bekliyor) return;
+  bekliyor = true;
+  try {
+    if (kok) await istek("kisiler/" + id, { method: "PUT", body: JSON.stringify({ ad, t: Date.now() }) });
+    kayitli = true; yaz("sahit", "1");
+    await yenile();
+  } catch { $("durum").textContent = "Kaydedilemedi, tekrar dene."; }
+  bekliyor = false;
+};
+$("form").onsubmit = e => {
+  e.preventDefault();
+  const v = $("ad").value.trim();
+  if (!v) return;
+  ad = v; yaz("ad", v); $("form").hidden = true;
+  $("durum").textContent = "Şimdi kalbe tıkla 💗";
+};
+$("form").hidden = !!ad;
+if (!kok) $("durum").textContent = "Deneme modu: sayılar sadece bu cihazda tutuluyor.";
+yenile();
+if (kok) setInterval(() => { if (!document.hidden) yenile(); }, 5000);
+</script>
+</body>
+</html>
